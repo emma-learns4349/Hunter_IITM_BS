@@ -1,0 +1,72 @@
+.house-details-page {
+  min-height: 100vh;
+  background: #faf7f0;
+  color: #242424;
+}
+
+.house-details-hero {
+  background: #800000;
+  color: white;
+  text-align: center;
+  padding: 85px 20px;
+}
+
+.house-details-hero span {
+  font-size: 55px;
+}
+
+.house-details-hero h1 {
+  font-size: 45px;
+  margin: 18px 0;
+}
+
+.house-details-hero p {
+  max-width: 650px;
+  margin: auto;
+  line-height: 1.7;
+}
+
+.house-details-content {
+  max-width: 900px;
+  margin: auto;
+  padding: 55px 25px;
+}
+
+.house-details-content h2 {
+  color: #800000;
+  margin: 25px 0 15px;
+}
+
+.house-details-content p {
+  line-height: 1.8;
+}
+
+.house-activities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+  margin: 25px 0 35px;
+}
+
+.house-activity {
+  background: white;
+  padding: 18px;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+.house-activity span {
+  color: #800000;
+  font-weight: bold;
+  margin-right: 10px;
+}
+
+.back-houses-button {
+  display: inline-block;
+  background: #800000;
+  color: white;
+  text-decoration: none;
+  padding: 12px 22px;
+  border-radius: 6px;
+  margin-top: 15px;
+}
