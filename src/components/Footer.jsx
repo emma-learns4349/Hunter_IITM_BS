@@ -1,5 +1,5 @@
 import React from 'react';
-import { Flame, Globe, Youtube, Instagram, Mail } from 'lucide-react';
+import { Flame, Globe, Camera, Video, Mail } from 'lucide-react';
 
 export default function Footer() {
   return (
@@ -41,8 +41,8 @@ export default function Footer() {
         </div>
 
         <div style={{ display: 'flex', gap: '14px', opacity: 0.9 }}>
-          <Instagram size={18} />
-          <Youtube size={18} />
+          <Camera size={18} />
+          <Video size={18} />
           <Globe size={18} />
           <Mail size={18} />
         </div>
