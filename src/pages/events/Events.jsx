@@ -1,14 +1,34 @@
-import React, { useState } from 'react';
-import { EVENTS_DATA } from '../../data/mockdata';
+import React, { useState, useEffect } from 'react';
 import EventCard from '../../components/EventCard';
+import { API_BASE_URL } from '../../context/AuthContext';
 
 const TIME_FILTERS = ['Upcoming', 'Today', 'This Week', 'Past Events'];
 
 export default function Events() {
+  const [events, setEvents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [activeFilter, setActiveFilter] = useState('Upcoming');
   const [clubFilter, setClubFilter] = useState('All Clubs');
 
-  const filtered = EVENTS_DATA.filter(
+  useEffect(() => {
+    const fetchEvents = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/events`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Failed to load events');
+        setEvents(data);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEvents();
+  }, []);
+
+  const clubNames = ['All Clubs', ...new Set(events.map((ev) => ev.club))];
+  const filtered = events.filter(
     (ev) => clubFilter === 'All Clubs' || ev.club === clubFilter
   );
 
@@ -59,19 +79,25 @@ export default function Events() {
             fontWeight: '500',
           }}
         >
-          <option value="All Clubs">All Clubs</option>
-          <option value="Astronomy Club">Astronomy Club</option>
-          <option value="Robotics Club">Robotics Club</option>
-          <option value="Music Club">Music Club</option>
-          <option value="Sports Club">Sports Club</option>
+          {clubNames.map((name) => (
+            <option key={name} value={name}>{name}</option>
+          ))}
         </select>
       </div>
 
-      <div className="grid-3">
-        {filtered.map((event) => (
-          <EventCard key={event.id} event={event} />
-        ))}
-      </div>
+      {loading ? (
+        <p style={{ color: 'var(--text-muted)' }}>Loading events...</p>
+      ) : error ? (
+        <p style={{ color: '#C62828' }}>{error}</p>
+      ) : filtered.length === 0 ? (
+        <p style={{ color: 'var(--text-muted)' }}>No events found.</p>
+      ) : (
+        <div className="grid-3">
+          {filtered.map((event) => (
+            <EventCard key={event.id} event={event} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
