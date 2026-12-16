@@ -1,9 +1,18 @@
 import React from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { Search, Bell, Flame } from 'lucide-react';
-import { STUDENT_PROFILE } from '../data/mockdata';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Flame, LogOut } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { FEATURES } from '../config/features';
 
-export default function Navbar({ isAuthenticated = false }) {
+export default function Navbar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
   const navLinkStyle = ({ isActive }) => ({
     fontWeight: isActive ? '700' : '500',
     color: isActive ? 'var(--maroon-primary)' : 'var(--text-dark)',
@@ -11,6 +20,8 @@ export default function Navbar({ isAuthenticated = false }) {
     padding: '6px 4px',
     fontSize: '0.92rem',
   });
+
+  const dashboardPath = user?.role === 'Admin' ? '/admin/dashboard' : '/student/dashboard';
 
   return (
     <header style={{
@@ -57,33 +68,57 @@ export default function Navbar({ isAuthenticated = false }) {
         <nav style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
           <NavLink to="/" style={navLinkStyle}>Home</NavLink>
           <NavLink to="/clubs" style={navLinkStyle}>Clubs</NavLink>
-          <NavLink to="/houses" style={navLinkStyle}>Houses</NavLink>
+          {FEATURES.HOUSES && <NavLink to="/houses" style={navLinkStyle}>Houses</NavLink>}
           <NavLink to="/events" style={navLinkStyle}>Events</NavLink>
-          <NavLink to="/student/activities" style={navLinkStyle}>Activities</NavLink>
+          {user && (
+            <NavLink to={dashboardPath} style={navLinkStyle}>
+              Dashboard
+            </NavLink>
+          )}
         </nav>
 
         {/* Right Actions */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-          {!isAuthenticated ? (
+          {!user ? (
             <>
               <Link to="/login" className="btn-outline" style={{ padding: '7px 16px' }}>Login</Link>
               <Link to="/signup" className="btn-maroon" style={{ padding: '8px 18px' }}>Sign Up</Link>
             </>
           ) : (
             <>
-              <button style={{ background: 'transparent', color: 'var(--text-muted)', padding: '6px' }}>
-                <Search size={19} />
-              </button>
-              <button style={{ background: 'transparent', color: 'var(--text-muted)', padding: '6px' }}>
-                <Bell size={19} />
-              </button>
-              <Link to="/student/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Link
+                to={dashboardPath}
+                style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}
+                title="Go to Dashboard"
+              >
                 <img
-                  src={STUDENT_PROFILE.avatar}
-                  alt={STUDENT_PROFILE.name}
+                  src={user.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80'}
+                  alt={user.name}
                   style={{ width: '34px', height: '34px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--maroon-primary)' }}
                 />
+                <span style={{ fontSize: '0.85rem', fontWeight: '600', color: 'var(--text-dark)' }}>
+                  {user.name.split(' ')[0]}
+                </span>
               </Link>
+              <button
+                onClick={handleLogout}
+                title="Logout"
+                style={{
+                  background: 'transparent',
+                  border: '1px solid var(--border-light)',
+                  borderRadius: '8px',
+                  color: 'var(--text-muted)',
+                  padding: '6px 10px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '4px',
+                  cursor: 'pointer',
+                  fontSize: '0.8rem',
+                }}
+              >
+                <LogOut size={15} />
+                <span>Logout</span>
+              </button>
             </>
           )}
         </div>
