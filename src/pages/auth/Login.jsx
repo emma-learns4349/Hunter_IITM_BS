@@ -1,17 +1,33 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Flame } from 'lucide-react';
+import { useAuth } from '../../context/AuthContext';
 
 export default function Login() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
+  const { login } = useAuth();
 
-  const handleSubmit = (e) => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (email.toLowerCase().includes('admin')) {
-      navigate('/admin/dashboard');
-    } else {
-      navigate('/student/dashboard');
+    setError('');
+    setSubmitting(true);
+
+    try {
+      const user = await login(email, password);
+      if (user.role === 'Admin') {
+        navigate('/admin/dashboard');
+      } else {
+        navigate('/student/dashboard');
+      }
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -58,7 +74,13 @@ export default function Login() {
         {/* Right Form */}
         <form onSubmit={handleSubmit} style={{ padding: '44px 40px' }}>
           <h1 style={{ fontSize: '1.65rem', fontWeight: '800', marginBottom: '4px' }}>Login</h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '24px' }}>Welcome back!</p>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '20px' }}>Welcome back!</p>
+
+          {error && (
+            <div style={{ padding: '10px 14px', backgroundColor: '#FFEBEE', color: '#C62828', borderRadius: '8px', fontSize: '0.84rem', marginBottom: '16px' }}>
+              {error}
+            </div>
+          )}
 
           <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: '600', marginBottom: '6px' }}>Email ID</label>
           <input
@@ -80,6 +102,8 @@ export default function Login() {
           <input
             type="password"
             required
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter your password"
             style={{
               width: '100%',
@@ -99,8 +123,8 @@ export default function Login() {
             </Link>
           </div>
 
-          <button type="submit" className="btn-maroon" style={{ width: '100%' }}>
-            Login
+          <button type="submit" disabled={submitting} className="btn-maroon" style={{ width: '100%' }}>
+            {submitting ? 'Logging in...' : 'Login'}
           </button>
 
           <p style={{ textAlign: 'center', fontSize: '0.85rem', marginTop: '18px', color: 'var(--text-muted)' }}>

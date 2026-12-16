@@ -1,12 +1,88 @@
-import React, { useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import React, { useState, useEffect } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { Calendar, MapPin, Users, ArrowLeft } from 'lucide-react';
-import { EVENTS_DATA } from '../../data/mockdata';
+import { useAuth, API_BASE_URL } from '../../context/AuthContext';
 
 export default function EventDetails() {
   const { id } = useParams();
-  const event = EVENTS_DATA.find((e) => e.id === id) || EVENTS_DATA[0];
+  const navigate = useNavigate();
+  const { user, token } = useAuth();
+
+  const [event, setEvent] = useState(null);
+  const [loading, setLoading] = useState(true);
   const [registered, setRegistered] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState({ type: '', text: '' });
+
+  useEffect(() => {
+    const fetchEvent = async () => {
+      try {
+        const res = await fetch(`${API_BASE_URL}/events/${id}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Event not found');
+        setEvent(data);
+
+        if (user && data.registeredUsers) {
+          setRegistered(data.registeredUsers.includes(user._id));
+        }
+      } catch (err) {
+        setFeedback({ type: 'error', text: err.message });
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchEvent();
+  }, [id, user]);
+
+  const handleRegister = async () => {
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
+    setSubmitting(true);
+    setFeedback({ type: '', text: '' });
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/events/${id}/register`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.message || 'Registration failed');
+      }
+
+      setRegistered(true);
+      setEvent((prev) => ({ ...prev, registered: data.registeredCount }));
+      setFeedback({ type: 'success', text: data.message });
+    } catch (err) {
+      setFeedback({ type: 'error', text: err.message });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return <div className="page-container"><p style={{ color: 'var(--text-muted)' }}>Loading event details...</p></div>;
+  }
+
+  if (!event) {
+    return (
+      <div className="page-container">
+        <Link to="/events" className="view-all-link" style={{ marginBottom: '16px' }}>
+          <ArrowLeft size={16} /> Back to Events
+        </Link>
+        <p style={{ color: '#C62828' }}>{feedback.text || 'Event not found'}</p>
+      </div>
+    );
+  }
+
+  const isFull = event.registered >= event.seats;
 
   return (
     <div className="page-container">
@@ -63,12 +139,26 @@ export default function EventDetails() {
             </div>
 
             <div style={{ backgroundColor: 'var(--bg-cream)', padding: '20px', borderRadius: 'var(--radius-md)', border: '1px solid var(--border-light)' }}>
+              {feedback.text && (
+                <div style={{
+                  padding: '8px 12px',
+                  borderRadius: '6px',
+                  fontSize: '0.82rem',
+                  marginBottom: '12px',
+                  backgroundColor: feedback.type === 'error' ? '#FFEBEE' : '#E8F5E9',
+                  color: feedback.type === 'error' ? '#C62828' : '#2E7D32',
+                }}>
+                  {feedback.text}
+                </div>
+              )}
+
               <button
                 className="btn-maroon"
-                style={{ width: '100%', marginBottom: '16px' }}
-                onClick={() => setRegistered(true)}
+                disabled={registered || isFull || submitting}
+                style={{ width: '100%', marginBottom: '16px', opacity: (registered || isFull) ? 0.75 : 1 }}
+                onClick={handleRegister}
               >
-                {registered ? 'Registered ✓' : 'Register Now'}
+                {registered ? 'Registered ✓' : isFull ? 'Seats Full' : submitting ? 'Registering...' : 'Register Now'}
               </button>
               <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>Organised by</div>
               <div style={{ fontWeight: '700', fontSize: '0.95rem' }}>{event.club}</div>

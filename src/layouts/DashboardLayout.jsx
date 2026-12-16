@@ -1,31 +1,42 @@
 import React from 'react';
-import { Outlet, NavLink, Link } from 'react-router-dom';
+import { Outlet, NavLink, Link, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard, User, Users, Shield, Calendar, Activity,
-  Award, Bell, Settings, LogOut, Flame, BarChart2, ClipboardCheck, Search
+  Award, Bell, LogOut, Flame, BarChart2, ClipboardCheck, Search
 } from 'lucide-react';
-import { STUDENT_PROFILE } from '../data/mockdata';
+import { useAuth } from '../context/AuthContext';
+import { FEATURES } from '../config/features';
 
 export default function DashboardLayout({ role = 'student' }) {
-  const studentLinks = [
-    { to: '/student/dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
-    { to: '/student/profile', label: 'My Profile', icon: <User size={18} /> },
-    { to: '/student/clubs', label: 'My Clubs', icon: <Users size={18} /> },
-    { to: '/houses/sundarbans', label: 'My House', icon: <Shield size={18} /> },
-    { to: '/student/events', label: 'Registrations', icon: <Calendar size={18} /> },
-    { to: '/student/activities', label: 'Activities', icon: <Activity size={18} /> },
-  ];
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
-  const adminLinks = [
-    { to: '/admin/dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
-    { to: '/admin/events', label: 'Events', icon: <Calendar size={18} /> },
-    { to: '/admin/clubs', label: 'Clubs', icon: <Users size={18} /> },
-    { to: '/admin/houses', label: 'Houses', icon: <Shield size={18} /> },
-    { to: '/admin/attendance', label: 'Attendance', icon: <ClipboardCheck size={18} /> },
-    { to: '/admin/participants', label: 'Participants', icon: <User size={18} /> },
-    { to: '/admin/reports', label: 'Reports', icon: <BarChart2 size={18} /> },
-    { to: '/admin/students', label: 'Students', icon: <Award size={18} /> },
-  ];
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+  };
+
+  const houseSlug = user?.house ? user.house.toLowerCase() : 'sundarbans';
+
+const studentLinks = [
+  { to: '/student/dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
+  { to: '/student/profile', label: 'My Profile', icon: <User size={18} /> },
+  { to: '/student/clubs', label: 'My Clubs', icon: <Users size={18} /> },
+  ...(FEATURES.HOUSES ? [{ to: `/houses/${houseSlug}`, label: 'My House', icon: <Shield size={18} /> }] : []),
+  { to: '/student/events', label: 'Registrations', icon: <Calendar size={18} /> },
+  { to: '/student/activities', label: 'Activities', icon: <Activity size={18} /> },
+];
+
+const adminLinks = [
+  { to: '/admin/dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
+  { to: '/admin/events', label: 'Events', icon: <Calendar size={18} /> },
+  { to: '/admin/clubs', label: 'Clubs', icon: <Users size={18} /> },
+  ...(FEATURES.HOUSES ? [{ to: '/admin/houses', label: 'Houses', icon: <Shield size={18} /> }] : []),
+  { to: '/admin/attendance', label: 'Attendance', icon: <ClipboardCheck size={18} /> },
+  { to: '/admin/participants', label: 'Participants', icon: <User size={18} /> },
+  { to: '/admin/reports', label: 'Reports', icon: <BarChart2 size={18} /> },
+  { to: '/admin/students', label: 'Students', icon: <Award size={18} /> },
+];
 
   const links = role === 'admin' ? adminLinks : studentLinks;
 
@@ -85,8 +96,8 @@ export default function DashboardLayout({ role = 'student' }) {
           </nav>
         </div>
 
-        <Link
-          to="/login"
+        <button
+          onClick={handleLogout}
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -96,11 +107,16 @@ export default function DashboardLayout({ role = 'student' }) {
             fontSize: '0.9rem',
             color: '#FAF5EE',
             opacity: 0.85,
+            background: 'transparent',
+            border: 'none',
+            cursor: 'pointer',
+            width: '100%',
+            textAlign: 'left',
           }}
         >
           <LogOut size={18} />
           <span>Logout</span>
-        </Link>
+        </button>
       </aside>
 
       {/* Main Content Area */}
@@ -137,14 +153,14 @@ export default function DashboardLayout({ role = 'student' }) {
             <Bell size={19} color="var(--text-muted)" />
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <img
-                src={STUDENT_PROFILE.avatar}
-                alt="User"
+                src={user?.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80'}
+                alt={user?.name || 'User'}
                 style={{ width: '34px', height: '34px', borderRadius: '50%', objectFit: 'cover' }}
               />
               <div style={{ fontSize: '0.85rem' }}>
-                <div style={{ fontWeight: '600' }}>{role === 'admin' ? 'Admin' : STUDENT_PROFILE.name}</div>
+                <div style={{ fontWeight: '600' }}>{user?.name || (role === 'admin' ? 'Admin' : 'Student')}</div>
                 <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                  {role === 'admin' ? 'Portal Coordinator' : STUDENT_PROFILE.role}
+                  {user?.role || (role === 'admin' ? 'Portal Coordinator' : 'Student')}
                 </div>
               </div>
             </div>
@@ -157,4 +173,4 @@ export default function DashboardLayout({ role = 'student' }) {
       </div>
     </div>
   );
-}
+} 
